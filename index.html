@@ -467,17 +467,20 @@
         <span class="kp-event-active-chip"><i class="fa-solid fa-circle" style="font-size:.5rem;"></i> <span id="scanner-event-name">-</span></span>
       </div>
 
-      <!-- Input Manual No Anggota (cadangan bila kamera bermasalah / QR rusak) -->
+      <!-- Input Alat QR Scanner (USB/Bluetooth) & Input Manual No Anggota -->
       <div class="kp-card mb-3" style="padding:14px 16px;">
-        <div class="kp-fw-700 mb-2" style="font-size:.85rem;"><i class="fa-solid fa-keyboard kp-text-muted me-1"></i> Input No Anggota</div>
+        <div class="kp-fw-700 mb-2" style="font-size:.85rem;"><i class="fa-solid fa-barcode kp-text-muted me-1"></i> Alat QR Scanner / Input No Anggota</div>
         <form id="form-manual-scan">
           <div class="input-group">
-            <input type="text" class="form-control" id="manual-no-anggota" placeholder="Ketik No Anggota..." autocomplete="off" inputmode="numeric">
+            <textarea class="form-control" id="manual-no-anggota" rows="1" placeholder="Scan QR pakai alat USB/Bluetooth atau ketik No Anggota..." autocomplete="off" inputmode="numeric" style="resize:none; overflow:hidden; min-height:calc(1.5em + .75rem + 2px); line-height:1.5;"></textarea>
             <button class="btn kp-btn-primary" type="submit" id="btn-manual-scan">
               <i class="fa-solid fa-user-check"></i> Hadir
             </button>
           </div>
         </form>
+        <div class="kp-text-muted mt-2" style="font-size:.75rem;">
+          <i class="fa-solid fa-circle-info me-1"></i> Alat QR Scanner (USB/Bluetooth) langsung aktif di halaman ini (mendukung QR 1 baris &amp; multi-baris).
+        </div>
       </div>
 
       <!-- Catat Tamu Undangan (bukan anggota koperasi) -->
@@ -503,7 +506,7 @@
         </div>
       </div>
 
-      <div class="kp-scan-frame">
+      <div class="kp-scan-frame" id="scan-frame-wrap">
         <div id="qr-reader"></div>
         <div class="kp-scan-corner tl"></div>
         <div class="kp-scan-corner tr"></div>
@@ -512,15 +515,18 @@
         <div class="kp-scan-line"></div>
       </div>
 
-      <div class="text-center kp-text-muted mt-2" style="font-size:.8rem;">
-        Arahkan kamera ke QR Code kartu anggota, atau ketik No Anggota di atas.
+      <div class="text-center kp-text-muted mt-2" id="scan-camera-hint" style="font-size:.8rem;">
+        Arahkan kamera ke QR Code kartu anggota, atau scan pakai Alat QR Scanner / input di atas.
       </div>
 
       <div id="scan-result-box"></div>
 
-      <div class="text-center mt-3">
+      <div class="text-center mt-3 d-flex justify-content-center gap-2 flex-wrap">
         <button class="btn btn-outline-secondary btn-sm" id="btn-toggle-camera">
           <i class="fa-solid fa-rotate"></i> Ganti Kamera
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" id="btn-toggle-camera-power">
+          <i class="fa-solid fa-video-slash"></i> Matikan Kamera
         </button>
       </div>
     </div>
@@ -673,7 +679,13 @@ var STATE = {
   activeEventId: null,
   html5QrCode: null,
   scannerRunning: false,
+  cameraEnabled: true,
   scanLocked: false,
+  scanSubmitting: false,
+  manualScanTimer: null,
+  hwBuffer: '',
+  hwFlushTimer: null,
+  hwClearTimer: null,
   cameraFacing: 'environment',
   audioCtx: null,
   attendanceInterval: null
@@ -832,7 +844,16 @@ function renderNav() {
 }
 
 function navigateTo(pageKey) {
-  if (STATE.currentPage === 'scanner' && pageKey !== 'scanner') stopScanner();
+  if (STATE.currentPage === 'scanner' && pageKey !== 'scanner') {
+    stopScanner();
+    clearTimeout(STATE.manualScanTimer);
+    clearTimeout(STATE.hwFlushTimer);
+    clearTimeout(STATE.hwClearTimer);
+    STATE.manualScanTimer = null;
+    STATE.hwFlushTimer = null;
+    STATE.hwClearTimer = null;
+    STATE.hwBuffer = '';
+  }
   if (STATE.currentPage === 'attendance' && pageKey !== 'attendance' && STATE.attendanceInterval) {
     clearInterval(STATE.attendanceInterval);
     STATE.attendanceInterval = null;
@@ -1057,28 +1078,110 @@ function bindScannerPage() {
     stopScanner(function () { startScanner(); });
   });
 
-  // Input manual No Anggota (alur validasi sama persis dengan scan kamera)
+  document.getElementById('btn-toggle-camera-power').addEventListener('click', function () {
+    STATE.cameraEnabled = !STATE.cameraEnabled;
+    updateCameraPowerUi();
+    if (STATE.cameraEnabled) {
+      startScanner();
+    } else {
+      stopScanner();
+    }
+  });
+
+  // Input manual & Alat QR Scanner (USB/Bluetooth) — mendukung QR 1 baris & multi-baris
+  var manualInput = document.getElementById('manual-no-anggota');
+
+  function scheduleManualFlush() {
+    clearTimeout(STATE.manualScanTimer);
+    STATE.manualScanTimer = setTimeout(flushManualScan, 180);
+  }
+
+  function flushManualScan() {
+    clearTimeout(STATE.manualScanTimer);
+    STATE.manualScanTimer = null;
+    var rawCode = manualInput.value.trim();
+    if (!rawCode) {
+      manualInput.value = '';
+      return;
+    }
+    manualInput.value = '';
+    submitScanCode(rawCode, {
+      onDone: function () {
+        if (STATE.currentPage === 'scanner') manualInput.focus();
+      }
+    });
+  }
+
+  manualInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (manualInput.value.trim()) {
+        manualInput.value += '\n';
+        scheduleManualFlush();
+      }
+      return;
+    }
+    if (STATE.manualScanTimer && e.key && e.key.length === 1) {
+      scheduleManualFlush();
+    }
+  });
+
+  manualInput.addEventListener('input', function () {
+    if (STATE.manualScanTimer) scheduleManualFlush();
+  });
+
   document.getElementById('form-manual-scan').addEventListener('submit', function (e) {
     e.preventDefault();
-    var input = document.getElementById('manual-no-anggota');
-    var noAnggota = input.value.trim();
-    if (!noAnggota) return;
-    var btn = document.getElementById('btn-manual-scan');
-    btn.disabled = true;
-    api('scanQr', { code: noAnggota }).then(function (res) {
-      renderScanResult(res);
-      playBeep(!!(res && res.success));
-      if (res && res.success) {
-        input.value = '';
-        loadDashboard();
+    flushManualScan();
+  });
+
+  // Tangkap input Alat QR Scanner (USB/Bluetooth) secara global di halaman Scan QR
+  // meskipun kursor tidak sedang berada di dalam kotak input.
+  function flushHardwareBuffer() {
+    clearTimeout(STATE.hwFlushTimer);
+    clearTimeout(STATE.hwClearTimer);
+    STATE.hwFlushTimer = null;
+    STATE.hwClearTimer = null;
+    var rawCode = STATE.hwBuffer.trim();
+    STATE.hwBuffer = '';
+    if (rawCode) submitScanCode(rawCode, {});
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (STATE.currentPage !== 'scanner' || !STATE.activeEventId) return;
+    if (document.body.classList.contains('swal2-shown')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    var active = document.activeElement;
+    var tag = active ? active.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) {
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      if (STATE.hwBuffer.trim().length > 0) {
+        e.preventDefault();
+        STATE.hwBuffer += '\n';
+        clearTimeout(STATE.hwClearTimer);
+        clearTimeout(STATE.hwFlushTimer);
+        STATE.hwFlushTimer = setTimeout(flushHardwareBuffer, 180);
       }
-    }).catch(function () {
-      renderScanResult({ success: false, message: 'Koneksi bermasalah, coba lagi.' });
-      playBeep(false);
-    }).then(function () {
-      btn.disabled = false;
-      input.focus();
-    });
+      return;
+    }
+
+    if (e.key && e.key.length === 1) {
+      if (e.key === ' ' && STATE.hwBuffer.length === 0) return;
+      if (e.key === ' ' && STATE.hwBuffer.length > 0) e.preventDefault();
+      STATE.hwBuffer += e.key;
+      clearTimeout(STATE.hwClearTimer);
+      STATE.hwClearTimer = setTimeout(function () {
+        STATE.hwBuffer = '';
+      }, 600);
+      if (STATE.hwFlushTimer) {
+        clearTimeout(STATE.hwFlushTimer);
+        STATE.hwFlushTimer = setTimeout(flushHardwareBuffer, 180);
+      }
+    }
   });
 
   // Catat tamu undangan
@@ -1108,6 +1211,26 @@ function bindScannerPage() {
   });
 }
 
+function updateCameraPowerUi() {
+  var frame = document.getElementById('scan-frame-wrap');
+  var hint = document.getElementById('scan-camera-hint');
+  var switchBtn = document.getElementById('btn-toggle-camera');
+  var powerBtn = document.getElementById('btn-toggle-camera-power');
+  if (!frame || !powerBtn) return;
+
+  frame.classList.toggle('kp-hidden', !STATE.cameraEnabled);
+  if (hint) hint.classList.toggle('kp-hidden', !STATE.cameraEnabled);
+  if (switchBtn) switchBtn.classList.toggle('kp-hidden', !STATE.cameraEnabled);
+
+  if (STATE.cameraEnabled) {
+    powerBtn.className = 'btn btn-outline-secondary btn-sm';
+    powerBtn.innerHTML = '<i class="fa-solid fa-video-slash"></i> Matikan Kamera';
+  } else {
+    powerBtn.className = 'btn btn-outline-primary btn-sm';
+    powerBtn.innerHTML = '<i class="fa-solid fa-video"></i> Nyalakan Kamera';
+  }
+}
+
 function initScannerPage() {
   api('getDashboard', {}).then(function (res) {
     STATE.activeEventId = res.eventAktifId || null;
@@ -1117,7 +1240,12 @@ function initScannerPage() {
     document.getElementById('scan-result-box').innerHTML = '';
     if (hasEvent) {
       document.getElementById('scanner-event-name').textContent = res.eventAktif;
-      startScanner();
+      updateCameraPowerUi();
+      if (STATE.cameraEnabled) {
+        startScanner();
+      } else {
+        stopScanner();
+      }
     } else {
       stopScanner();
     }
@@ -1162,7 +1290,7 @@ function startScanner() {
           '<div class="kp-scan-result err">' +
           '<i class="fa-solid fa-video-slash ic"></i>' +
           '<div><div class="title">Kamera tidak tersedia</div>' +
-          '<div class="sub">Gunakan Input No Anggota di atas untuk mencatat kehadiran.</div></div>' +
+          '<div class="sub">Gunakan Alat QR Scanner (USB/Bluetooth) atau Input No Anggota di atas untuk mencatat kehadiran.</div></div>' +
           '</div>';
       });
     });
@@ -1182,11 +1310,12 @@ function stopScanner(callback) {
   }
 }
 
-function onScanSuccess(decodedText) {
-  if (STATE.scanLocked) return;
-  STATE.scanLocked = true;
+function submitScanCode(rawCode, opts) {
+  opts = opts || {};
+  var btn = document.getElementById('btn-manual-scan');
+  if (btn) btn.disabled = true;
 
-  api('scanQr', { code: decodedText }).then(function (res) {
+  return api('scanQr', { code: rawCode }).then(function (res) {
     renderScanResult(res);
     playBeep(!!(res && res.success));
     if (res && res.success) loadDashboard();
@@ -1194,7 +1323,19 @@ function onScanSuccess(decodedText) {
     renderScanResult({ success: false, message: 'Koneksi bermasalah, coba lagi.' });
     playBeep(false);
   }).then(function () {
-    setTimeout(function () { STATE.scanLocked = false; }, 2000);
+    if (btn) btn.disabled = false;
+    if (opts.onDone) opts.onDone();
+  });
+}
+
+function onScanSuccess(decodedText) {
+  if (STATE.scanLocked) return;
+  STATE.scanLocked = true;
+
+  submitScanCode(decodedText, {
+    onDone: function () {
+      setTimeout(function () { STATE.scanLocked = false; }, 2000);
+    }
   });
 }
 
