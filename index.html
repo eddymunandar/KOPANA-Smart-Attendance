@@ -239,6 +239,162 @@
 
   .kp-offcanvas .offcanvas-body{ background: var(--kp-navy); padding:18px 12px; }
 
+  /* ---------- Projector Live Display ---------- */
+  body.kp-projector-mode .kp-sidebar,
+  body.kp-projector-mode .kp-topbar{ display:none !important; }
+  body.kp-projector-mode .kp-main{ margin-left:0 !important; width:100% !important; }
+  body.kp-projector-mode .kp-content{ padding:0 !important; max-width:none !important; }
+
+  .kp-proj-stage{
+    background:
+      radial-gradient(circle at 12% 10%, rgba(201,154,61,.20), transparent 38%),
+      radial-gradient(circle at 88% 85%, rgba(31,95,191,.28), transparent 42%),
+      linear-gradient(155deg, #071429 0%, #0D2347 55%, #123366 100%);
+    color:#F8FAFC;
+    border-radius:20px;
+    padding:22px 26px 26px;
+    box-shadow: 0 20px 50px rgba(7,20,41,.35);
+    min-height: calc(100vh - 110px);
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  body.kp-projector-mode .kp-proj-stage{
+    border-radius:0;
+    min-height:100vh;
+    padding:22px 32px 26px;
+  }
+  .kp-proj-stage.kp-proj-light{
+    background: linear-gradient(160deg, #F4F8FF 0%, #FFFFFF 60%, #EEF4FD 100%);
+    color: var(--kp-ink);
+    border:1px solid var(--kp-line);
+  }
+
+  .kp-proj-toolbar{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+    padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .kp-proj-light .kp-proj-toolbar{ border-bottom-color: var(--kp-line); }
+
+  .kp-proj-brand{ display:flex; align-items:center; gap:14px; }
+  .kp-proj-logo{
+    width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center;
+    font-size:24px; color:#F5C451; overflow:hidden; flex-shrink:0;
+  }
+  .kp-proj-light .kp-proj-logo{ background: var(--kp-blue-100); border-color: var(--kp-line); color: var(--kp-blue-700); }
+  .kp-proj-title{ font-family:var(--kp-font-display); font-weight:800; font-size:1.35rem; line-height:1.15; }
+  .kp-proj-event{ font-size:.95rem; color:#CBD5E1; font-weight:600; display:flex; align-items:center; gap:8px; margin-top:3px; }
+  .kp-proj-light .kp-proj-event{ color: var(--kp-ink-soft); }
+
+  .kp-live-pill{
+    display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
+    background:rgba(22,163,74,.22); color:#4ADE80; font-size:.72rem; font-weight:800; letter-spacing:.06em;
+    border:1px solid rgba(74,222,128,.35);
+  }
+  .kp-proj-light .kp-live-pill{ background:#E7F7EC; color:#15803D; border-color:#BCEBC9; }
+  .kp-live-dot{
+    width:8px; height:8px; border-radius:50%; background:#22C55E;
+    animation: kp-live-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes kp-live-pulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.35; transform:scale(.75); } }
+
+  .kp-proj-clock-wrap{ text-align:right; }
+  .kp-proj-clock{ font-family:var(--kp-font-display); font-weight:800; font-size:1.85rem; line-height:1; letter-spacing:.02em; color:#F5C451; }
+  .kp-proj-light .kp-proj-clock{ color: var(--kp-blue-700); }
+  .kp-proj-date{ font-size:.82rem; color:#CBD5E1; margin-top:4px; }
+  .kp-proj-light .kp-proj-date{ color: var(--kp-ink-soft); }
+
+  .kp-proj-card{
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13);
+    border-radius:18px; padding:20px 22px; backdrop-filter: blur(6px);
+  }
+  .kp-proj-light .kp-proj-card{
+    background:#fff; border-color: var(--kp-line); box-shadow: var(--kp-shadow);
+  }
+
+  .kp-proj-spotlight{
+    background: linear-gradient(135deg, rgba(22,163,74,.22) 0%, rgba(255,255,255,.07) 100%);
+    border:1.5px solid rgba(74,222,128,.38);
+    display:flex; flex-direction:column; justify-content:center; min-height:205px;
+  }
+  .kp-proj-light .kp-proj-spotlight{
+    background: linear-gradient(135deg, #EAF9EF 0%, #FFFFFF 100%);
+    border-color:#BCEBC9;
+  }
+  .kp-proj-spotlight.kp-proj-flash{ animation: kp-proj-pop .65s ease; }
+  @keyframes kp-proj-pop{
+    0%{ transform:scale(.97); box-shadow:0 0 0 0 rgba(74,222,128,.65); }
+    45%{ transform:scale(1.015); box-shadow:0 0 0 14px rgba(74,222,128,0); }
+    100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(74,222,128,0); }
+  }
+  .kp-proj-spot-label{
+    display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border-radius:999px;
+    background:rgba(74,222,128,.18); color:#86EFAC; font-size:.76rem; font-weight:800;
+    letter-spacing:.06em; text-transform:uppercase; width:fit-content; margin-bottom:10px;
+  }
+  .kp-proj-light .kp-proj-spot-label{ background:#DCFCE7; color:#15803D; }
+  .kp-proj-spot-name{
+    font-family:var(--kp-font-display); font-weight:800;
+    font-size: clamp(1.6rem, 3vw, 2.55rem); line-height:1.15; color:#fff;
+  }
+  .kp-proj-light .kp-proj-spot-name{ color: var(--kp-navy); }
+  .kp-proj-spot-meta{
+    margin-top:10px; font-size: clamp(.95rem, 1.4vw, 1.15rem); color:#E2E8F0;
+    display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+  }
+  .kp-proj-light .kp-proj-spot-meta{ color: var(--kp-ink-soft); }
+
+  .kp-proj-kpi-num{
+    font-family:var(--kp-font-display); font-weight:800;
+    font-size: clamp(2rem, 3.4vw, 2.9rem); line-height:1; color:#F5C451;
+  }
+  .kp-proj-light .kp-proj-kpi-num{ color: var(--kp-blue-700); }
+  .kp-proj-progress{
+    height:14px; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; margin:12px 0;
+  }
+  .kp-proj-light .kp-proj-progress{ background: var(--kp-blue-100); }
+  .kp-proj-progress > div{
+    height:100%; border-radius:999px; background: linear-gradient(90deg, #22C55E, #F5C451);
+    transition: width .5s ease;
+  }
+
+  .kp-proj-ranting-pill{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:10px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+    font-size:.8rem; font-weight:600;
+  }
+  .kp-proj-light .kp-proj-ranting-pill{ background: var(--kp-blue-50); border-color: var(--kp-line); color: var(--kp-ink); }
+
+  .kp-proj-feed-table{ width:100%; border-collapse:separate; border-spacing:0 8px; }
+  .kp-proj-feed-table th{
+    font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:#94A3B8;
+    padding:4px 14px; font-weight:700;
+  }
+  .kp-proj-light .kp-proj-feed-table th{ color: var(--kp-ink-soft); }
+  .kp-proj-feed-table tbody tr{
+    background:rgba(255,255,255,.06); transition: background .3s ease;
+  }
+  .kp-proj-light .kp-proj-feed-table tbody tr{ background: var(--kp-blue-50); }
+  .kp-proj-feed-table tbody tr.kp-proj-row-new{
+    background:rgba(34,197,94,.20);
+  }
+  .kp-proj-light .kp-proj-feed-table tbody tr.kp-proj-row-new{ background:#DCFCE7; }
+  .kp-proj-feed-table td{
+    padding:11px 14px; font-size: clamp(.88rem, 1.15vw, 1.02rem); vertical-align:middle;
+  }
+  .kp-proj-feed-table td:first-child{ border-radius:10px 0 0 10px; }
+  .kp-proj-feed-table td:last-child{ border-radius:0 10px 10px 0; }
+
+  .kp-proj-ctrl-btn{
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#F8FAFC;
+    border-radius:8px; padding:5px 10px; font-size:.78rem; font-weight:600; cursor:pointer;
+  }
+  .kp-proj-ctrl-btn:hover{ background:rgba(255,255,255,.18); color:#fff; }
+  .kp-proj-light .kp-proj-ctrl-btn{
+    background:#fff; border-color: var(--kp-line); color: var(--kp-ink);
+  }
+
   /* ---------- Print ---------- */
   @media print{
     #app-shell > *:not(.kp-content), .kp-no-print{ display:none !important; }
@@ -537,6 +693,9 @@
     <div class="kp-card-header">
       <h2><i class="fa-solid fa-list-check kp-text-muted"></i> Data Kehadiran</h2>
       <div class="d-flex gap-2 kp-no-print">
+        <button class="btn btn-outline-primary btn-sm" id="btn-open-projector-from-att">
+          <i class="fa-solid fa-tv me-1"></i> Layar Proyektor
+        </button>
         <button class="btn btn-outline-secondary btn-sm" id="btn-print-attendance">
           <i class="fa-solid fa-print me-1"></i> Cetak
         </button>
@@ -638,6 +797,125 @@
     </div>
   </div>
 </section>
+<section id="page-projector" class="kp-page kp-hidden">
+  <div class="kp-proj-stage" id="proj-stage">
+    <div class="kp-proj-toolbar">
+      <div class="kp-proj-brand">
+        <div class="kp-proj-logo kp-logo-target"><i class="fa-solid fa-clipboard-check"></i></div>
+        <div>
+          <div class="kp-proj-title" id="proj-koperasi-name">KOPANA</div>
+          <div class="kp-proj-event">
+            <span class="kp-live-pill"><span class="kp-live-dot"></span> LIVE ABSENSI</span>
+            <span id="proj-event-name">Memuat event...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3 flex-wrap ms-auto">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <select id="proj-refresh-sec" class="kp-proj-ctrl-btn" title="Interval pembaruan otomatis">
+            <option value="5">Update 5 dtk</option>
+            <option value="10">Update 10 dtk</option>
+            <option value="15">Update 15 dtk</option>
+          </select>
+          <button type="button" class="kp-proj-ctrl-btn" id="btn-proj-sound" title="Suara notifikasi peserta baru">
+            <i class="fa-solid fa-volume-xmark"></i> Suara: Off
+          </button>
+          <button type="button" class="kp-proj-ctrl-btn" id="btn-proj-theme" title="Ganti tema tampilan proyektor">
+            <i class="fa-solid fa-sun"></i> Tema Terang
+          </button>
+          <button type="button" class="kp-proj-ctrl-btn" id="btn-proj-fullscreen">
+            <i class="fa-solid fa-expand"></i> Layar Penuh
+          </button>
+          <button type="button" class="kp-proj-ctrl-btn kp-hidden" id="btn-proj-exit-mode">
+            <i class="fa-solid fa-compress"></i> Kembali ke Menu
+          </button>
+        </div>
+        <div class="kp-proj-clock-wrap">
+          <div class="kp-proj-clock" id="proj-clock">00:00:00</div>
+          <div class="kp-proj-date" id="proj-date">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="proj-no-event" class="kp-proj-card kp-hidden text-center py-5">
+      <i class="fa-solid fa-calendar-xmark mb-3" style="font-size:2.6rem; color:#F5C451;"></i>
+      <h3 class="kp-fw-700 mb-1">Belum Ada Event RAT yang Aktif</h3>
+      <div style="opacity:.8;">Silakan aktifkan salah satu Event di menu Event RAT untuk memulai tayangan absensi.</div>
+    </div>
+
+    <div id="proj-active-wrap" class="d-flex flex-column gap-3" style="flex:1;">
+      <div class="row g-3">
+        <!-- Spotlight peserta yang baru saja hadir -->
+        <div class="col-12 col-lg-7">
+          <div class="kp-proj-card kp-proj-spotlight h-100" id="proj-spotlight">
+            <div class="kp-proj-spot-label" id="proj-spot-badge">
+              <i class="fa-solid fa-circle-check"></i> BARU SAJA ABSEN
+            </div>
+            <div class="kp-proj-spot-name" id="proj-spot-name">Menunggu peserta hadir...</div>
+            <div class="kp-proj-spot-meta" id="proj-spot-meta">
+              <span>Silakan scan QR Code kartu anggota di meja registrasi.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan jumlah hadir & kuorum -->
+        <div class="col-12 col-lg-5">
+          <div class="kp-proj-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-baseline gap-2">
+                <div style="font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; opacity:.8; font-weight:700;">Total Kehadiran Anggota</div>
+                <div class="kp-fw-700" style="font-size:1.35rem; color:#4ADE80;" id="proj-percent">0%</div>
+              </div>
+              <div class="d-flex align-items-baseline gap-2 mt-1">
+                <span class="kp-proj-kpi-num" id="proj-hadir-count">0</span>
+                <span style="font-size:1.15rem; opacity:.8; font-weight:600;">/ <span id="proj-aktif-count">0</span> Anggota Aktif</span>
+              </div>
+              <div class="kp-proj-progress"><div id="proj-progress-bar" style="width:0%;"></div></div>
+              <div class="d-flex flex-wrap gap-3" style="font-size:.86rem; opacity:.9;">
+                <span><i class="fa-solid fa-user-clock me-1" style="color:#F5C451;"></i> Belum hadir: <strong id="proj-belum-count">0</strong></span>
+                <span id="proj-tamu-wrap" class="kp-hidden"><i class="fa-solid fa-user-tie me-1" style="color:#F5C451;"></i> Tamu undangan: <strong id="proj-tamu-count">0</strong></span>
+              </div>
+            </div>
+            <div class="mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,.12);">
+              <div style="font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; opacity:.72; font-weight:700; margin-bottom:6px;">Kehadiran Per Ranting</div>
+              <div class="d-flex flex-wrap gap-2" id="proj-ranting-list">
+                <span class="kp-proj-ranting-pill">Memuat...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar live peserta terbaru -->
+      <div class="kp-proj-card" style="flex:1;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div class="kp-fw-700" style="font-size:1rem;">
+            <i class="fa-solid fa-users-viewfinder me-2" style="color:#F5C451;"></i>Peserta Terbaru yang Sudah Absen
+          </div>
+          <div style="font-size:.78rem; opacity:.75;" id="proj-last-sync">Menunggu sinkronisasi...</div>
+        </div>
+        <div class="table-responsive">
+          <table class="kp-proj-feed-table">
+            <thead>
+              <tr>
+                <th style="width:65px;">No</th>
+                <th style="width:130px;">No Anggota</th>
+                <th>Nama Peserta</th>
+                <th>Ranting / Instansi</th>
+                <th style="width:165px;">Waktu Hadir</th>
+                <th style="width:110px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="proj-feed-body">
+              <tr><td colspan="6" class="text-center py-4" style="opacity:.7;">Memuat data kehadiran...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
       </main>
     </div>
   </div>
@@ -688,7 +966,13 @@ var STATE = {
   hwClearTimer: null,
   cameraFacing: 'environment',
   audioCtx: null,
-  attendanceInterval: null
+  attendanceInterval: null,
+  projectorInterval: null,
+  projectorClockInterval: null,
+  projectorSound: false,
+  projectorRefreshSec: 5,
+  projectorInitialized: false,
+  knownAttendanceKeys: {}
 };
 
 var NAV_ITEMS = [
@@ -696,9 +980,10 @@ var NAV_ITEMS = [
   { key: 'event',       label: 'Event RAT',        icon: 'fa-solid fa-calendar-days' },
   { key: 'scanner',     label: 'Scan QR',          icon: 'fa-solid fa-qrcode' },
   { key: 'attendance',  label: 'Data Kehadiran',   icon: 'fa-solid fa-list-check' },
+  { key: 'projector',   label: 'Layar Proyektor',  icon: 'fa-solid fa-tv' },
   { key: 'setting',     label: 'Pengaturan',       icon: 'fa-solid fa-gear' }
 ];
-var PAGE_TITLES = { dashboard:'Dashboard', event:'Event RAT', scanner:'Scan QR', attendance:'Data Kehadiran', setting:'Pengaturan' };
+var PAGE_TITLES = { dashboard:'Dashboard', event:'Event RAT', scanner:'Scan QR', attendance:'Data Kehadiran', projector:'Layar Proyektor', setting:'Pengaturan' };
 
 document.addEventListener('DOMContentLoaded', init);
 
@@ -858,6 +1143,9 @@ function navigateTo(pageKey) {
     clearInterval(STATE.attendanceInterval);
     STATE.attendanceInterval = null;
   }
+  if (STATE.currentPage === 'projector' && pageKey !== 'projector') {
+    stopProjectorPage();
+  }
 
   document.querySelectorAll('.kp-page').forEach(function (el) { el.classList.add('kp-hidden'); });
   var target = document.getElementById('page-' + pageKey);
@@ -873,6 +1161,7 @@ function navigateTo(pageKey) {
   if (pageKey === 'event') loadEvents();
   if (pageKey === 'scanner') initScannerPage();
   if (pageKey === 'attendance') initAttendancePage();
+  if (pageKey === 'projector') initProjectorPage();
   if (pageKey === 'setting') loadSettingsForm();
 }
 
@@ -883,6 +1172,7 @@ function bindGlobalHandlers() {
   bindEventPage();
   bindScannerPage();
   bindAttendancePage();
+  bindProjectorPage();
   bindSettingsPage();
 }
 
@@ -1418,6 +1708,8 @@ function bindAttendancePage() {
   document.getElementById('btn-export-attendance').addEventListener('click', exportAttendanceExcel);
   document.getElementById('btn-export-pdf').addEventListener('click', exportAttendancePdf);
   document.getElementById('btn-print-attendance').addEventListener('click', printAttendance);
+  var btnOpenProj = document.getElementById('btn-open-projector-from-att');
+  if (btnOpenProj) btnOpenProj.addEventListener('click', function () { navigateTo('projector'); });
 
   // Tombol serah / batal transport
   document.getElementById('attendance-table-body').addEventListener('click', function (e) {
@@ -1929,6 +2221,282 @@ function printAttendance() {
   setTimeout(function () { header.style.display = 'none'; }, 500);
 }
 
+/* ---------------- Layar Proyektor (Live Absensi) ---------------- */
+
+var projectorLoading = false;
+var projectorStats = { jumlahAnggotaAktif: 0, eventAktif: null, eventAktifId: null };
+var projectorPollCount = 0;
+
+function bindProjectorPage() {
+  var selRefresh = document.getElementById('proj-refresh-sec');
+  var btnSound = document.getElementById('btn-proj-sound');
+  var btnTheme = document.getElementById('btn-proj-theme');
+  var btnFs = document.getElementById('btn-proj-fullscreen');
+  var btnExit = document.getElementById('btn-proj-exit-mode');
+
+  if (selRefresh) {
+    selRefresh.addEventListener('change', function () {
+      STATE.projectorRefreshSec = parseInt(this.value, 10) || 5;
+      restartProjectorPolling();
+    });
+  }
+
+  if (btnSound) {
+    btnSound.addEventListener('click', function () {
+      STATE.projectorSound = !STATE.projectorSound;
+      btnSound.innerHTML = STATE.projectorSound
+        ? '<i class="fa-solid fa-volume-high"></i> Suara: On'
+        : '<i class="fa-solid fa-volume-xmark"></i> Suara: Off';
+      if (STATE.projectorSound) playBeep(true);
+    });
+  }
+
+  if (btnTheme) {
+    btnTheme.addEventListener('click', function () {
+      var stage = document.getElementById('proj-stage');
+      var isLight = stage.classList.toggle('kp-proj-light');
+      btnTheme.innerHTML = isLight
+        ? '<i class="fa-solid fa-moon"></i> Tema Gelap'
+        : '<i class="fa-solid fa-sun"></i> Tema Terang';
+    });
+  }
+
+  if (btnFs) {
+    btnFs.addEventListener('click', function () {
+      enterProjectorMode();
+    });
+  }
+
+  if (btnExit) {
+    btnExit.addEventListener('click', function () {
+      exitProjectorMode();
+    });
+  }
+}
+
+function enterProjectorMode() {
+  document.body.classList.add('kp-projector-mode');
+  document.getElementById('btn-proj-fullscreen').classList.add('kp-hidden');
+  document.getElementById('btn-proj-exit-mode').classList.remove('kp-hidden');
+  var el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement) {
+    el.requestFullscreen().catch(function () { /* fallback CSS fullscreen tetap aktif */ });
+  }
+}
+
+function exitProjectorMode() {
+  document.body.classList.remove('kp-projector-mode');
+  var btnFs = document.getElementById('btn-proj-fullscreen');
+  var btnExit = document.getElementById('btn-proj-exit-mode');
+  if (btnFs) btnFs.classList.remove('kp-hidden');
+  if (btnExit) btnExit.classList.add('kp-hidden');
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(function () {});
+  }
+}
+
+function updateProjectorClock() {
+  var now = new Date();
+  var clockEl = document.getElementById('proj-clock');
+  var dateEl = document.getElementById('proj-date');
+  if (!clockEl || !dateEl) return;
+  try {
+    clockEl.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+    dateEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  } catch (e) {
+    clockEl.textContent = now.toTimeString().slice(0, 8);
+    dateEl.textContent = now.toDateString();
+  }
+}
+
+function initProjectorPage() {
+  STATE.projectorInitialized = false;
+  STATE.knownAttendanceKeys = {};
+  projectorPollCount = 0;
+
+  updateProjectorClock();
+  if (STATE.projectorClockInterval) clearInterval(STATE.projectorClockInterval);
+  STATE.projectorClockInterval = setInterval(updateProjectorClock, 1000);
+
+  loadProjectorDashboardAndData();
+  restartProjectorPolling();
+}
+
+function stopProjectorPage() {
+  clearInterval(STATE.projectorInterval);
+  clearInterval(STATE.projectorClockInterval);
+  STATE.projectorInterval = null;
+  STATE.projectorClockInterval = null;
+  exitProjectorMode();
+}
+
+function restartProjectorPolling() {
+  if (STATE.projectorInterval) clearInterval(STATE.projectorInterval);
+  var ms = (STATE.projectorRefreshSec || 5) * 1000;
+  STATE.projectorInterval = setInterval(function () {
+    if (document.hidden || STATE.currentPage !== 'projector') return;
+    projectorPollCount++;
+    if (projectorPollCount % 6 === 0 || !projectorStats.eventAktifId) {
+      loadProjectorDashboardAndData();
+    } else {
+      loadProjectorAttendance();
+    }
+  }, ms);
+}
+
+function loadProjectorDashboardAndData() {
+  api('getDashboard', {}).then(function (res) {
+    if (!res || !res.success) return;
+    projectorStats = {
+      jumlahAnggotaAktif: Number(res.jumlahAnggotaAktif) || 0,
+      eventAktif: res.eventAktif || null,
+      eventAktifId: res.eventAktifId || null
+    };
+    STATE.activeEventId = projectorStats.eventAktifId;
+    var hasEvent = !!projectorStats.eventAktifId;
+
+    document.getElementById('proj-event-name').textContent = projectorStats.eventAktif || 'Belum ada Event aktif';
+    document.getElementById('proj-no-event').classList.toggle('kp-hidden', hasEvent);
+    document.getElementById('proj-active-wrap').classList.toggle('kp-hidden', !hasEvent);
+    document.getElementById('proj-aktif-count').textContent = projectorStats.jumlahAnggotaAktif;
+
+    if (hasEvent) loadProjectorAttendance();
+  }).catch(function () {});
+}
+
+function makeAttendanceKey_(r) {
+  return String(r.row || '') + '|' + String(r.noAnggota || '') + '|' + String(r.jamHadir || '');
+}
+
+function loadProjectorAttendance() {
+  if (projectorLoading || !projectorStats.eventAktifId) return;
+  projectorLoading = true;
+
+  api('getAttendance', { eventId: projectorStats.eventAktifId }).then(function (res) {
+    if (!res || !res.success) return;
+    var rows = res.data || [];
+    var totalAnggota = (res.totalAnggota !== undefined) ? Number(res.totalAnggota) : rows.length;
+    var totalTamu = Number(res.totalTamu) || 0;
+    var aktif = projectorStats.jumlahAnggotaAktif || 0;
+    var pct = aktif > 0 ? Math.min(100, Math.round((totalAnggota / aktif) * 1000) / 10) : 0;
+    var belum = Math.max(0, aktif - totalAnggota);
+
+    document.getElementById('proj-hadir-count').textContent = totalAnggota;
+    document.getElementById('proj-aktif-count').textContent = aktif;
+    document.getElementById('proj-percent').textContent = pct + '%';
+    document.getElementById('proj-progress-bar').style.width = pct + '%';
+    document.getElementById('proj-belum-count').textContent = belum;
+
+    var tamuWrap = document.getElementById('proj-tamu-wrap');
+    tamuWrap.classList.toggle('kp-hidden', totalTamu <= 0);
+    document.getElementById('proj-tamu-count').textContent = totalTamu;
+
+    // Deteksi peserta yang baru saja absen sejak refresh terakhir
+    var newKeys = {};
+    if (!STATE.projectorInitialized) {
+      rows.forEach(function (r) { STATE.knownAttendanceKeys[makeAttendanceKey_(r)] = true; });
+      STATE.projectorInitialized = true;
+    } else {
+      rows.forEach(function (r) {
+        var k = makeAttendanceKey_(r);
+        if (!STATE.knownAttendanceKeys[k]) {
+          newKeys[k] = true;
+          STATE.knownAttendanceKeys[k] = true;
+        }
+      });
+    }
+
+    var hasNew = Object.keys(newKeys).length > 0;
+    renderProjectorSpotlight(rows[0] || null, hasNew);
+    renderProjectorRanting(rows);
+    renderProjectorFeed(rows.slice(0, 12), newKeys);
+
+    var syncEl = document.getElementById('proj-last-sync');
+    if (syncEl) {
+      var t = new Date();
+      syncEl.textContent = 'Terakhir diperbarui: ' + t.toTimeString().slice(0, 8) + ' (' + rows.length + ' total hadir)';
+    }
+
+    if (hasNew && STATE.projectorSound) playBeep(true);
+  }).catch(function () {
+    /* pertahankan tampilan terakhir bila koneksi sesaat terganggu */
+  }).then(function () {
+    projectorLoading = false;
+  });
+}
+
+function renderProjectorSpotlight(latest, isNew) {
+  var box = document.getElementById('proj-spotlight');
+  var badge = document.getElementById('proj-spot-badge');
+  var nameEl = document.getElementById('proj-spot-name');
+  var metaEl = document.getElementById('proj-spot-meta');
+
+  if (!latest) {
+    badge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> MENUNGGU PESERTA';
+    nameEl.textContent = 'Belum ada peserta yang absen';
+    metaEl.innerHTML = '<span>Silakan scan QR Code kartu anggota di meja registrasi.</span>';
+    return;
+  }
+
+  var isTamu = latest.status === 'Tamu';
+  badge.innerHTML = isTamu
+    ? '<i class="fa-solid fa-user-tie"></i> TAMU UNDANGAN BARU HADIR'
+    : '<i class="fa-solid fa-circle-check"></i> SELAMAT DATANG &middot; BARU HADIR';
+  nameEl.textContent = latest.nama || '-';
+  metaEl.innerHTML =
+    '<span><i class="fa-solid fa-id-card me-1" style="color:#F5C451;"></i> No. ' + escapeHtml(latest.noAnggota) + '</span>' +
+    '<span><i class="fa-solid fa-location-dot me-1" style="color:#F5C451;"></i> ' + escapeHtml(latest.ranting || '-') + '</span>' +
+    '<span><i class="fa-regular fa-clock me-1" style="color:#F5C451;"></i> ' + escapeHtml(latest.jamHadir || '-') + '</span>';
+
+  if (isNew) {
+    box.classList.remove('kp-proj-flash');
+    void box.offsetWidth; // trigger ulang animasi CSS
+    box.classList.add('kp-proj-flash');
+  }
+}
+
+function renderProjectorRanting(rows) {
+  var counts = {};
+  rows.forEach(function (r) {
+    if (r.status === 'Tamu') return;
+    var key = String(r.ranting || 'Lainnya').trim() || 'Lainnya';
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  var keys = Object.keys(counts).sort();
+  var wrap = document.getElementById('proj-ranting-list');
+  if (!keys.length) {
+    wrap.innerHTML = '<span class="kp-proj-ranting-pill">Belum ada data ranting</span>';
+    return;
+  }
+  wrap.innerHTML = keys.map(function (k) {
+    return '<span class="kp-proj-ranting-pill">' + escapeHtml(k) + ': <strong style="color:#F5C451;">' + counts[k] + '</strong></span>';
+  }).join('');
+}
+
+function renderProjectorFeed(rows, newKeys) {
+  var tbody = document.getElementById('proj-feed-body');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4" style="opacity:.7;">Belum ada peserta yang melakukan absensi.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(function (r, idx) {
+    var k = makeAttendanceKey_(r);
+    var isNew = !!newKeys[k];
+    var statusBadge = (r.status === 'Tamu')
+      ? '<span class="kp-badge kp-badge-draft">Tamu</span>'
+      : '<span class="kp-badge kp-badge-aktif">Hadir</span>';
+    var baruBadge = isNew ? ' <span class="kp-badge" style="background:#22C55E; color:#fff; margin-left:6px;">BARU</span>' : '';
+    return '<tr class="' + (isNew ? 'kp-proj-row-new' : '') + '">' +
+      '<td class="kp-fw-700">' + (idx + 1) + '</td>' +
+      '<td>' + escapeHtml(r.noAnggota) + '</td>' +
+      '<td class="kp-fw-700">' + escapeHtml(r.nama) + baruBadge + '</td>' +
+      '<td>' + escapeHtml(r.ranting) + '</td>' +
+      '<td>' + escapeHtml(r.jamHadir) + '</td>' +
+      '<td>' + statusBadge + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
 /* ---------------- Pengaturan ---------------- */
 
 function bindSettingsPage() {
@@ -1987,6 +2555,8 @@ function applySettingsToUI() {
     if (brand) brand.textContent = STATE.settings.namaKoperasi;
     var judul = document.getElementById('kp-login-title');
     if (judul) judul.textContent = STATE.settings.namaKoperasi;
+    var projNama = document.getElementById('proj-koperasi-name');
+    if (projNama) projNama.textContent = STATE.settings.namaKoperasi;
   }
   applyLogo_();
 }
