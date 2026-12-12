@@ -271,21 +271,28 @@
   }
 
   .kp-proj-toolbar{
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
-    padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12);
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 20px;
+    padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,.12);
   }
   .kp-proj-light .kp-proj-toolbar{ border-bottom-color: var(--kp-line); }
 
-  .kp-proj-brand{ display:flex; align-items:center; gap:14px; }
+  .kp-proj-brand{ display:flex; align-items:center; gap:16px; flex:1 1 380px; min-width:0; }
   .kp-proj-logo{
-    width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.12);
+    width:64px; height:64px; border-radius:16px; background:rgba(255,255,255,.12);
     border:1px solid rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center;
-    font-size:24px; color:#F5C451; overflow:hidden; flex-shrink:0;
+    font-size:26px; color:#F5C451; overflow:hidden; flex-shrink:0;
   }
   .kp-proj-light .kp-proj-logo{ background: var(--kp-blue-100); border-color: var(--kp-line); color: var(--kp-blue-700); }
-  .kp-proj-title{ font-family:var(--kp-font-display); font-weight:800; font-size:1.35rem; line-height:1.15; }
-  .kp-proj-event{ font-size:.95rem; color:#CBD5E1; font-weight:600; display:flex; align-items:center; gap:8px; margin-top:3px; }
-  .kp-proj-light .kp-proj-event{ color: var(--kp-ink-soft); }
+  .kp-proj-meta-top{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; margin-bottom:4px; }
+  .kp-proj-koperasi{
+    font-size:.86rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#F5C451;
+  }
+  .kp-proj-light .kp-proj-koperasi{ color: var(--kp-blue-600); }
+  .kp-proj-event-title{
+    font-family:var(--kp-font-display); font-weight:800;
+    font-size: clamp(1.45rem, 2.7vw, 2.35rem); line-height:1.15; letter-spacing:-.015em; color:#FFFFFF;
+  }
+  .kp-proj-light .kp-proj-event-title{ color: var(--kp-navy); }
 
   .kp-live-pill{
     display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px;
@@ -802,17 +809,21 @@
     <div class="kp-proj-toolbar">
       <div class="kp-proj-brand">
         <div class="kp-proj-logo kp-logo-target"><i class="fa-solid fa-clipboard-check"></i></div>
-        <div>
-          <div class="kp-proj-title" id="proj-koperasi-name">KOPANA</div>
-          <div class="kp-proj-event">
+        <div style="min-width:0;">
+          <div class="kp-proj-meta-top">
             <span class="kp-live-pill"><span class="kp-live-dot"></span> LIVE ABSENSI</span>
-            <span id="proj-event-name">Memuat event...</span>
+            <span class="kp-proj-koperasi" id="proj-koperasi-name">KOPANA</span>
           </div>
+          <div class="kp-proj-event-title" id="proj-event-name">Memuat event...</div>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-3 flex-wrap ms-auto">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="d-flex flex-column align-items-end gap-2 ms-auto">
+        <div class="kp-proj-clock-wrap">
+          <div class="kp-proj-clock" id="proj-clock">00:00:00</div>
+          <div class="kp-proj-date" id="proj-date">-</div>
+        </div>
+        <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
           <select id="proj-refresh-sec" class="kp-proj-ctrl-btn" title="Interval pembaruan otomatis">
             <option value="5">Update 5 dtk</option>
             <option value="10">Update 10 dtk</option>
@@ -830,10 +841,6 @@
           <button type="button" class="kp-proj-ctrl-btn kp-hidden" id="btn-proj-exit-mode">
             <i class="fa-solid fa-compress"></i> Kembali ke Menu
           </button>
-        </div>
-        <div class="kp-proj-clock-wrap">
-          <div class="kp-proj-clock" id="proj-clock">00:00:00</div>
-          <div class="kp-proj-date" id="proj-date">-</div>
         </div>
       </div>
     </div>
