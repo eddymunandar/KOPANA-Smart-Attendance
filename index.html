@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>KOPANA Smart Attendance RAT</title>
 
+  <!-- PWA -->
+  <meta name="theme-color" content="#0B1F3A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Absensi RAT">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -446,6 +456,10 @@
         <span id="btn-login-spinner" class="spinner-border spinner-border-sm kp-hidden ms-2"></span>
       </button>
     </form>
+
+    <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-3 kp-hidden" id="btn-install-pwa">
+      <i class="fa-solid fa-mobile-screen-button me-1"></i> Install Aplikasi di HP / Laptop
+    </button>
 
     <div class="kp-text-muted mt-4" style="font-size:.72rem;">
       Absensi khusus Rapat Anggota Tahunan KOPANA
@@ -995,6 +1009,7 @@ var PAGE_TITLES = { dashboard:'Dashboard', event:'Event RAT', scanner:'Scan QR',
 document.addEventListener('DOMContentLoaded', init);
 
 function init() {
+  initPwa();
   bindLoginForm();
   bindGlobalHandlers();
 
@@ -1012,7 +1027,6 @@ function init() {
   // Ambil pengaturan tampilan (logo & nama koperasi) tanpa perlu login,
   // agar halaman Login sudah menampilkan identitas koperasi.
   loadPublicBranding();
-
   if (STATE.token) {
     api('whoAmI', {}).then(function (res) {
       if (res && res.success) {
@@ -1027,6 +1041,42 @@ function init() {
   } else {
     showLogin();
   }
+}
+
+/* ---------------- PWA (Install & Service Worker) ---------------- */
+
+var deferredInstallPrompt = null;
+
+function initPwa() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+
+  var btnInstall = document.getElementById('btn-install-pwa');
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+
+  if (!btnInstall || isStandalone) return;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    btnInstall.classList.remove('kp-hidden');
+  });
+
+  btnInstall.addEventListener('click', function () {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function () {
+      deferredInstallPrompt = null;
+      btnInstall.classList.add('kp-hidden');
+    });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    btnInstall.classList.add('kp-hidden');
+  });
 }
 
 /* ---------------- Helpers ---------------- */
