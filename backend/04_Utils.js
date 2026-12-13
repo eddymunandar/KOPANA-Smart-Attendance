@@ -31,30 +31,66 @@ var Utils = (function () {
     }).join('');
   }
 
-  // ---- Session (berbasis CacheService + token) ----
+  // ---- Session (CacheService + PropertiesService: tetap aktif sampai user Logout) ----
 
   function createSession(user) {
     var token = Utilities.getUuid();
-    var cache = CacheService.getScriptCache();
     var payload = {
       username: user.Username,
       nama: user.Nama,
-      role: user.Role
+      role: user.Role,
+      createdAt: Date.now()
     };
-    cache.put('session_' + token, JSON.stringify(payload), CONFIG.SESSION_DURATION_SEC);
+    var json = JSON.stringify(payload);
+    var key = 'session_' + token;
+
+    CacheService.getScriptCache().put(key, json, CONFIG.SESSION_DURATION_SEC);
+
+    var props = PropertiesService.getScriptProperties();
+    props.setProperty(key, json);
+    pruneOldSessions_(props, 100);
     return token;
+  }
+
+  function pruneOldSessions_(props, maxCount) {
+    try {
+      var all = props.getProperties();
+      var sessions = [];
+      for (var key in all) {
+        if (key.indexOf('session_') === 0) {
+          var ts = 0;
+          try { ts = JSON.parse(all[key]).createdAt || 0; } catch (e) {}
+          sessions.push({ key: key, ts: ts });
+        }
+      }
+      if (sessions.length <= maxCount) return;
+      sessions.sort(function (a, b) { return a.ts - b.ts; });
+      var excess = sessions.length - maxCount;
+      for (var i = 0; i < excess; i++) {
+        props.deleteProperty(sessions[i].key);
+      }
+    } catch (e) { /* abaikan error cleanup */ }
   }
 
   function getSession(token) {
     if (!token) return null;
+    var key = 'session_' + token;
     var cache = CacheService.getScriptCache();
-    var raw = cache.get('session_' + token);
+    var raw = cache.get(key);
+    if (!raw) {
+      raw = PropertiesService.getScriptProperties().getProperty(key);
+      if (raw) {
+        cache.put(key, raw, CONFIG.SESSION_DURATION_SEC);
+      }
+    }
     return raw ? JSON.parse(raw) : null;
   }
 
   function destroySession(token) {
     if (!token) return;
-    CacheService.getScriptCache().remove('session_' + token);
+    var key = 'session_' + token;
+    CacheService.getScriptCache().remove(key);
+    PropertiesService.getScriptProperties().deleteProperty(key);
   }
 
   function requireAuth(token) {
