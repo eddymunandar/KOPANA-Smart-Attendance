@@ -971,7 +971,7 @@
 var API_URL = (typeof KOPANA_CONFIG !== 'undefined' && KOPANA_CONFIG.API_URL) ? KOPANA_CONFIG.API_URL : '';
 
 var STATE = {
-  token: sessionStorage.getItem('kp_token') || null,
+  token: getSavedToken_(),
   user: null,
   settings: {},
   currentPage: 'dashboard',
@@ -1032,9 +1032,11 @@ function init() {
       if (res && res.success) {
         STATE.user = res.user;
         enterApp();
-      } else {
-        sessionStorage.removeItem('kp_token');
+      } else if (res && res.code === 'UNAUTHORIZED') {
+        clearSavedToken_();
         STATE.token = null;
+        showLogin();
+      } else {
         showLogin();
       }
     }).catch(showLogin);
@@ -1081,6 +1083,30 @@ function initPwa() {
 
 /* ---------------- Helpers ---------------- */
 
+function getSavedToken_() {
+  try {
+    var t = localStorage.getItem('kp_token');
+    if (t) return t;
+    var old = sessionStorage.getItem('kp_token');
+    if (old) {
+      localStorage.setItem('kp_token', old);
+      sessionStorage.removeItem('kp_token');
+      return old;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function saveToken_(token) {
+  try { localStorage.setItem('kp_token', token); } catch (e) {}
+  try { sessionStorage.removeItem('kp_token'); } catch (e) {}
+}
+
+function clearSavedToken_() {
+  try { localStorage.removeItem('kp_token'); } catch (e) {}
+  try { sessionStorage.removeItem('kp_token'); } catch (e) {}
+}
+
 function api(action, payload) {
   payload = payload || {};
   if (STATE.token) payload.token = STATE.token;
@@ -1124,9 +1150,13 @@ function toast(icon, title) {
 }
 
 function handleSessionExpired() {
-  sessionStorage.removeItem('kp_token');
+  if (!STATE.token) return;
+  clearSavedToken_();
   STATE.token = null;
+  STATE.user = null;
   stopScanner();
+  if (STATE.attendanceInterval) { clearInterval(STATE.attendanceInterval); STATE.attendanceInterval = null; }
+  if (typeof stopProjectorPage === 'function') stopProjectorPage();
   Swal.fire({ icon: 'warning', title: 'Sesi berakhir', text: 'Silakan login kembali.' }).then(showLogin);
 }
 
@@ -1255,7 +1285,7 @@ function bindLoginForm() {
       if (res && res.success) {
         STATE.token = res.token;
         STATE.user = res.user;
-        sessionStorage.setItem('kp_token', res.token);
+        saveToken_(res.token);
         document.getElementById('form-login').reset();
         enterApp();
       } else {
@@ -1286,9 +1316,11 @@ function doLogout() {
 }
 
 function finishLogout() {
-  sessionStorage.removeItem('kp_token');
+  clearSavedToken_();
   STATE.token = null;
   STATE.user = null;
+  if (STATE.attendanceInterval) { clearInterval(STATE.attendanceInterval); STATE.attendanceInterval = null; }
+  if (typeof stopProjectorPage === 'function') stopProjectorPage();
   showLogin();
 }
 
